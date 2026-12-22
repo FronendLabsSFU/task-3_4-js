@@ -55,15 +55,30 @@ function normalizeStoredCart(value, products, fallbackCart) {
 export function readCartFromStorage(fallbackCart, products) {
   // TODO: прочитайте CART_STORAGE_KEY, выполните JSON.parse() в try/catch
   // и передайте результат в normalizeStoredCart().
-  console.log("Ключ localStorage:", CART_STORAGE_KEY);
-  console.log("Текущее сырое значение:", localStorage.getItem(CART_STORAGE_KEY));
-  console.log("Каталог для восстановления:", products.length);
+  const rawValue = localStorage.getItem(CART_STORAGE_KEY);
 
-  return cloneCart(fallbackCart);
+  if (rawValue === null) {
+    return cloneCart(fallbackCart);
+  }
+
+  try {
+    return normalizeStoredCart(JSON.parse(rawValue), products, fallbackCart);
+  } catch {
+    localStorage.removeItem(CART_STORAGE_KEY);
+    return cloneCart(fallbackCart);
+  }
 }
 
 export function writeCartToStorage(cart) {
   // TODO: создайте небольшой snapshot только из productId, quantity
   // и promoCode, затем преобразуйте его в JSON и сохраните.
-  console.log("Корзина для сохранения:", cart);
+  const snapshot = {
+    items: cart.items.map(({ productId, quantity }) => ({
+      productId,
+      quantity,
+    })),
+    promoCode: cart.promoCode,
+  };
+
+  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(snapshot));
 }
